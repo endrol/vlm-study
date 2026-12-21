@@ -1,0 +1,8 @@
+.env
+outputs/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.pt
+*.safetensors
+.venv/

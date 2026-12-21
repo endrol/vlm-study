@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "label": "#01 [JSON] binnies_validation_136 (6 rooms, 6 doors, 4 win)",
+    "sample_id": "binnies_validation_136",
+    "task": "floorplan_json",
+    "mode": "Structured Floorplan JSON",
+    "image": "examples/val_01_binnies_validation_136.jpg",
+    "question": "",
+    "target_json": "{\"room_counts\":{\"bathroom\":1,\"bedroom\":1,\"hallway\":1,\"kitchen\":1,\"living_room\":1,\"room\":1},\"total_rooms\":6,\"total_walls\":17,\"total_doors\":6,\"total_windows\":4,\"rooms\":[{\"label\":\"bathroom\",\"num_walls\":3,\"num_doors\":2,\"num_windows\":0},{\"label\":\"bedroom\",\"num_walls\":4,\"num_doors\":3,\"num_windows\":0},{\"label\":\"hallway\",\"num_walls\":5,\"num_doors\":2,\"num_windows\":0},{\"label\":\"kitchen\",\"num_walls\":3,\"num_doors\":1,\"num_windows\":0},{\"label\":\"living_room\",\"num_walls\":4,\"num_doors\":3,\"num_windows\":0},{\"label\":\"room\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":0}]}",
+    "meta": {
+      "n_rooms": 6,
+      "n_walls": 17
+    }
+  },
+  {
+    "id": 2,
+    "label": "#02 [JSON] binnies_validation_32 (11 rooms, 15 doors, 9 win)",
+    "sample_id": "binnies_validation_32",
+    "task": "floorplan_json",
+    "mode": "Structured Floorplan JSON",
+    "image": "examples/val_02_binnies_validation_32.jpg",
+    "question": "",
+    "target_json": "{\"room_counts\":{\"bedroom\":3,\"hallway\":1,\"kitchen\":1,\"living_room\":1,\"outdoor\":1,\"room\":2,\"storage\":1,\"utility\":1},\"total_rooms\":11,\"total_walls\":24,\"total_doors\":15,\"total_windows\":9,\"rooms\":[{\"label\":\"bedroom\",\"num_walls\":4,\"num_doors\":4,\"num_windows\":0},{\"label\":\"bedroom\",\"num_walls\":3,\"num_doors\":3,\"num_windows\":5},{\"label\":\"bedroom\",\"num_walls\":1,\"num_doors\":1,\"num_windows\":5},{\"label\":\"hallway\",\"num_walls\":3,\"num_doors\":2,\"num_windows\":0},{\"label\":\"kitchen\",\"num_walls\":3,\"num_doors\":3,\"num_windows\":3},{\"label\":\"living_room\",\"num_walls\":5,\"num_doors\":4,\"num_windows\":3},{\"label\":\"outdoor\",\"num_walls\":3,\"num_doors\":0,\"num_windows\":0},{\"label\":\"room\",\"num_walls\":2,\"num_doors\":3,\"num_windows\":3},{\"label\":\"room\",\"num_walls\":2,\"num_doors\":2,\"num_windows\":3},{\"label\":\"storage\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":5},{\"label\":\"utility\",\"num_walls\":1,\"num_doors\":1,\"num_windows\":3}]}",
+    "meta": {
+      "n_rooms": 11,
+      "n_walls": 24
+    }
+  },
+  {
+    "id": 3,
+    "label": "#03 [JSON] binnies_validation_82 (9 rooms, 7 doors, 5 win)",
+    "sample_id": "binnies_validation_82",
+    "task": "floorplan_json",
+    "mode": "Structured Floorplan JSON",
+    "image": "examples/val_03_binnies_validation_82.jpg",
+    "question": "",
+    "target_json": "{\"room_counts\":{\"bathroom\":1,\"bedroom\":1,\"hallway\":1,\"kitchen\":1,\"living_room\":1,\"outdoor\":1,\"room\":2,\"storage\":1},\"total_rooms\":9,\"total_walls\":20,\"total_doors\":7,\"total_windows\":5,\"rooms\":[{\"label\":\"bathroom\",\"num_walls\":9,\"num_doors\":4,\"num_windows\":4},{\"label\":\"bedroom\",\"num_walls\":2,\"num_doors\":2,\"num_windows\":0},{\"label\":\"hallway\",\"num_walls\":4,\"num_doors\":1,\"num_windows\":4},{\"label\":\"kitchen\",\"num_walls\":3,\"num_doors\":1,\"num_windows\":4},{\"label\":\"living_room\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":0},{\"label\":\"outdoor\",\"num_walls\":3,\"num_doors\":1,\"num_windows\":2},{\"label\":\"room\",\"num_walls\":5,\"num_doors\":2,\"num_windows\":0},{\"label\":\"room\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":0},{\"label\":\"storage\",\"num_walls\":4,\"num_doors\":2,\"num_windows\":0}]}",
+    "meta": {
+      "n_rooms": 9,
+      "n_walls": 20
+    }
+  },
+  {
+    "id": 4,
+    "label": "#04 [JSON] binnies_validation_3 (9 rooms, 15 doors, 30 win)",
+    "sample_id": "binnies_validation_3",
+    "task": "floorplan_json",
+    "mode": "Structured Floorplan JSON",
+    "image": "examples/val_04_binnies_validation_3.jpg",
+    "question": "",
+    "target_json": "{\"room_counts\":{\"bathroom\":1,\"dining\":1,\"hallway\":1,\"kitchen\":1,\"living_room\":1,\"outdoor\":2,\"room\":1,\"utility\":1},\"total_rooms\":9,\"total_walls\":37,\"total_doors\":15,\"total_windows\":30,\"rooms\":[{\"label\":\"bathroom\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":3},{\"label\":\"dining\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":6},{\"label\":\"hallway\",\"num_walls\":6,\"num_doors\":1,\"num_windows\":8},{\"label\":\"kitchen\",\"num_walls\":4,\"num_doors\":1,\"num_windows\":9},{\"label\":\"living_room\",\"num_walls\":6,\"num_doors\":2,\"num_windows\":6},{\"label\":\"outdoor\",\"num_walls\":5,\"num_doors\":4,\"num_windows\":9},{\"label\":\"outdoor\",\"num_walls\":5,\"num_doors\":2,\"num_windows\":7},{\"label\":\"room\",\"num_walls\":2,\"num_doors\":0,\"num_windows\":4},{\"label\":\"utility\",\"num_walls\":2,\"num_doors\":1,\"num_windows\":3}]}",
+    "meta": {
+      "n_rooms": 9,
+      "n_walls": 37
+    }
+  },
+  {
+    "id": 5,
+    "label": "#05 [JSON] binnies_validation_110 (11 rooms, 10 doors, 8 win)",
+    "sample_id": "binnies_validation_110",
+    "task": "floorplan_json",
+    "mode": "Structured Floorplan JSON",
+    "image": "examples/val_05_binnies_validation_110.jpg",
+    "question": "",
+    "target_json": "{\"room_counts\":{\"bathroom\":2,\"bedroom\":2,\"hallway\":1,\"kitchen\":1,\"living_room\":1,\"outdoor\":2,\"room\":1,\"storage\":1},\"total_rooms\":11,\"total_walls\":14,\"total_doors\":10,\"total_windows\":8,\"rooms\":[{\"label\":\"bathroom\",\"num_walls\":2,\"num_doors\":4,\"num_windows\":0},{\"label\":\"bathroom\",\"num_walls\":2,\"num_doors\":3,\"num_windows\":2},{\"label\":\"bedroom\",\"num_walls\":3,\"num_doors\":5,\"num_windows\":2},{\"label\":\"bedroom\",\"num_walls\":3,\"num_doors\":3,\"num_windows\":4},{\"label\":\"hallway\",\"num_walls\":3,\"num_doors\":5,\"num_windows\":2},{\"label\":\"kitchen\",\"num_walls\":1,\"num_doors\":0,\"num_windows\":2},{\"label\":\"living_room\",\"num_walls\":5,\"num_doors\":5,\"num_windows\":4},{\"label\":\"outdoor\",\"num_walls\":7,\"num_doors\":7,\"num_windows\":6},{\"label\":\"outdoor\",\"num_walls\":3,\"num_doors\":3,\"num_windows\":8},{\"label\":\"room\",\"num_walls\":4,\"num_doors\":4,\"num_windows\":0},{\"label\":\"storage\",\"num_walls\":1,\"num_doors\":3,\"num_windows\":0}]}",
+    "meta": {
+      "n_rooms": 11,
+      "n_walls": 14
+    }
+  },
+  {
+    "id": 6,
+    "label": "#06 [QA] How many internal doors does the top right quarter of the layout hav",
+    "sample_id": "jota_validation_4000109",
+    "task": "floorplan_qa",
+    "mode": "Spatial QA (JSON)",
+    "image": "examples/val_06_jota_validation_4000109.jpg",
+    "question": "How many internal doors does the top right quarter of the layout have?",
+    "target_json": "{\"answer\":\"1\",\"explanation\":\"There is 1 internal door in the top right quarter of the layout.\"}",
+    "meta": {
+      "family": "count_in_region",
+      "question": "How many internal doors does the top right quarter of the layout have?"
+    }
+  },
+  {
+    "id": 7,
+    "label": "#07 [QA] How many interior wall segments does the plan have?",
+    "sample_id": "jota_validation_4000135",
+    "task": "floorplan_qa",
+    "mode": "Spatial QA (JSON)",
+    "image": "examples/val_07_jota_validation_4000135.jpg",
+    "question": "How many interior wall segments does the plan have?",
+    "target_json": "{\"answer\":\"16\",\"explanation\":\"There are 16 interior wall segments in the plan.\"}",
+    "meta": {
+      "family": "count_in_plan",
+      "question": "How many interior wall segments does the plan have?"
+    }
+  },
+  {
+    "id": 8,
+    "label": "#08 [QA] How many rooms does the layout have?",
+    "sample_id": "jota_validation_4000081",
+    "task": "floorplan_qa",
+    "mode": "Spatial QA (JSON)",
+    "image": "examples/val_08_jota_validation_4000081.jpg",
+    "question": "How many rooms does the layout have?",
+    "target_json": "{\"answer\":\"8\",\"explanation\":\"There are 8 rooms in the layout.\"}",
+    "meta": {
+      "family": "count_rooms",
+      "question": "How many rooms does the layout have?"
+    }
+  },
+  {
+    "id": 9,
+    "label": "#09 [QA] How many exterior wall segments are without outer windows?",
+    "sample_id": "jota_validation_4000029",
+    "task": "floorplan_qa",
+    "mode": "Spatial QA (JSON)",
+    "image": "examples/val_09_jota_validation_4000029.jpg",
+    "question": "How many exterior wall segments are without outer windows?",
+    "target_json": "{\"answer\":\"14\",\"explanation\":\"14 exterior wall segments of the layout are without outer windows.\"}",
+    "meta": {
+      "family": "count_wall_with_class",
+      "question": "How many exterior wall segments are without outer windows?"
+    }
+  },
+  {
+    "id": 10,
+    "label": "#10 [QA] Count the rooms that have outer windows on the facade of the floorpl",
+    "sample_id": "jota_validation_4000002",
+    "task": "floorplan_qa",
+    "mode": "Spatial QA (JSON)",
+    "image": "examples/val_10_jota_validation_4000002.jpg",
+    "question": "Count the rooms that have outer windows on the facade of the floorplan facing the bottom.",
+    "target_json": "{\"answer\":\"2\",\"explanation\":\"2 rooms have outer windows on the facade of the floorplan facing the bottom.\"}",
+    "meta": {
+      "family": "count_rooms_with_class_on_facade",
+      "question": "Count the rooms that have outer windows on the facade of the floorplan facing the bottom."
+    }
+  }
+]
