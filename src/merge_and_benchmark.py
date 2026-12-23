@@ -243,6 +243,7 @@ def main() -> None:
     p.add_argument("--local-dataset", type=str, default="/content/floorplan_json_qa_v1")
     p.add_argument("--out-json", type=str, default="/content/serve_benchmark.json")
     p.add_argument("--num-samples", type=int, default=12)
+    p.add_argument("--skip-serve", action="store_true", help="Only merge & push bf16 weights without running floorplan serve benchmark")
     args = p.parse_args()
 
     hf_token = os.environ.get("HF_TOKEN")
@@ -257,13 +258,15 @@ def main() -> None:
         push_repo=args.push_merged_repo,
         hf_token=hf_token,
     )
-    serve_info = benchmark_live_server(
-        model_path=args.merged_dir,
-        hf_dataset=args.hf_dataset,
-        local_dataset=args.local_dataset,
-        hf_token=hf_token,
-        num_samples=args.num_samples,
-    )
+    serve_info = None
+    if not args.skip_serve:
+        serve_info = benchmark_live_server(
+            model_path=args.merged_dir,
+            hf_dataset=args.hf_dataset,
+            local_dataset=args.local_dataset,
+            hf_token=hf_token,
+            num_samples=args.num_samples,
+        )
     report = {"merge": merge_info, "serve_benchmark": serve_info}
     out_path = Path(args.out_json)
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

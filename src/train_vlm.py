@@ -76,8 +76,9 @@ def make_vlm_collate_fn(processor: Any, verify_first_batch: bool = True):
                     ],
                 },
             ]
+            target_txt = item["target_text"] if "target_text" in item else item["target_json"]
             full_msgs = prompt_msgs + [
-                {"role": "assistant", "content": [{"type": "text", "text": item["target_json"]}]}
+                {"role": "assistant", "content": [{"type": "text", "text": target_txt}]}
             ]
             prompt_texts.append(
                 processor.apply_chat_template(prompt_msgs, tokenize=False, add_generation_prompt=True)
@@ -133,13 +134,15 @@ def make_vlm_collate_fn(processor: Any, verify_first_batch: bool = True):
 
 
 @torch.no_grad()
-def evaluate_val_loss(model: Any, val_loader: DataLoader, device: torch.device) -> float:
+def evaluate_val_loss(
+    model: Any, val_loader: DataLoader, device: torch.device, compute_dtype: torch.dtype = torch.bfloat16
+) -> float:
     model.eval()
     total_loss = 0.0
     total_batches = 0
     for batch in val_loader:
         batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+        with torch.amp.autocast("cuda", dtype=compute_dtype, enabled=device.type == "cuda"):
             out = model(**batch)
         total_loss += float(out.loss.item())
         total_batches += 1
@@ -220,6 +223,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--hf-repo", type=str, default="spacely-daming/qwen3-vl-8b-floorplan-lora")
     p.add_argument("--out-dir", type=str, default="/content/vlm_ckpt")
     p.add_argument("--quant", type=str, choices=["auto", "4bit", "bf16"], default="auto")
+    p.add_argument("--optim", type=str, choices=["adamw", "paged_adamw_8bit"], default="adamw")
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--max-steps", type=int, default=0)
     p.add_argument("--effective-batch-size", type=int, default=16)
@@ -262,13 +266,15 @@ def main() -> None:
         flush=True,
     )
 
-    use_4bit = (vram_gib < 35.0) if args.quant == "auto" else (args.quant == "4bit")
-    micro_bs = args.batch_size if args.batch_size > 0 else (1 if use_4bit else 2)
+    is_large = any(tag in args.model_id.lower() for tag in ("27b", "30b", "32b", "70b", "72b"))
+    use_4bit = (vram_gib < 35.0 or (is_large and vram_gib < 95.0)) if args.quant == "auto" else (args.quant == "4bit")
+    compute_dtype = torch.bfloat16 if props.major >= 8 else torch.float16
+    micro_bs = args.batch_size if args.batch_size > 0 else (1 if (use_4bit or is_large) else 2)
     grad_accum = max(1, args.effective_batch_size // micro_bs)
     print(
         f"[cfg] model={args.model_id} quant={'4bit-nf4' if use_4bit else 'bf16'} "
-        f"micro_bs={micro_bs} grad_accum={grad_accum} eff_bs={micro_bs * grad_accum} "
-        f"epochs={args.epochs} lr={args.lr}",
+        f"compute_dtype={compute_dtype} micro_bs={micro_bs} grad_accum={grad_accum} "
+        f"eff_bs={micro_bs * grad_accum} epochs={args.epochs} lr={args.lr}",
         flush=True,
     )
 
@@ -283,11 +289,12 @@ def main() -> None:
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_compute_dtype=compute_dtype,
         )
         base_model = AutoModelForImageTextToText.from_pretrained(
             args.model_id,
             quantization_config=bnb_cfg,
+            dtype=compute_dtype,
             attn_implementation="sdpa",
             device_map={"": 0},
             token=hf_token,
@@ -355,11 +362,13 @@ def main() -> None:
     warmup_steps = max(1, int(0.05 * total_steps))
     print(f"[sched] steps_per_epoch={steps_per_epoch} total_steps={total_steps} warmup={warmup_steps}", flush=True)
 
-    optimizer = torch.optim.AdamW(
-        [p for p in model.parameters() if p.requires_grad],
-        lr=args.lr,
-        weight_decay=0.01,
-    )
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    if args.optim == "paged_adamw_8bit":
+        import bitsandbytes as bnb
+
+        optimizer = bnb.optim.PagedAdamW8bit(trainable_params, lr=args.lr, weight_decay=0.01)
+    else:
+        optimizer = torch.optim.AdamW(trainable_params, lr=args.lr, weight_decay=0.01)
     scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
 
     global_step = 0
@@ -381,10 +390,11 @@ def main() -> None:
                 scheduler.step()
 
     if global_step == 0:
-        val_loss_0 = evaluate_val_loss(model, val_loader, device)
+        val_loss_0 = evaluate_val_loss(model, val_loader, device, compute_dtype)
         print(f"[eval:step0] val_loss={val_loss_0:.4f}", flush=True)
         best_val_loss = val_loss_0
 
+    scaler = torch.amp.GradScaler("cuda", enabled=(compute_dtype == torch.float16))
     model.train()
     optimizer.zero_grad(set_to_none=True)
     stop_reason = "completed"
@@ -424,15 +434,17 @@ def main() -> None:
 
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
             samples_seen += int(batch["input_ids"].shape[0])
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=True):
+            with torch.amp.autocast("cuda", dtype=compute_dtype, enabled=True):
                 loss = model(**batch).loss / grad_accum
-            loss.backward()
+            scaler.scale(loss).backward()
             running_loss += float(loss.item())
             micro_step += 1
 
             if micro_step % grad_accum == 0:
+                scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                optimizer.step()
+                scaler.step(optimizer)
+                scaler.update()
                 scheduler.step()
                 optimizer.zero_grad(set_to_none=True)
                 global_step += 1
@@ -473,7 +485,7 @@ def main() -> None:
                     return
 
                 if args.eval_every > 0 and global_step % args.eval_every == 0 and global_step < total_steps:
-                    val_loss = evaluate_val_loss(model, val_loader, device)
+                    val_loss = evaluate_val_loss(model, val_loader, device, compute_dtype)
                     print(f"[eval] step={global_step} val_loss={val_loss:.4f} (best={best_val_loss:.4f})", flush=True)
                     if val_loss < best_val_loss:
                         best_val_loss = val_loss
@@ -497,7 +509,7 @@ def main() -> None:
         if global_step >= total_steps:
             break
 
-    final_val_loss = evaluate_val_loss(model, val_loader, device)
+    final_val_loss = evaluate_val_loss(model, val_loader, device, compute_dtype)
     print(f"[eval:final] step={global_step} val_loss={final_val_loss:.4f} (best={best_val_loss:.4f})", flush=True)
     if final_val_loss <= best_val_loss or not (work_dir / "best").exists():
         best_val_loss = min(best_val_loss, final_val_loss)

@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "label": "#01 [JSON] workshop (5 items)",
+    "sample_id": "pap12k_validation_workshop_0075_json",
+    "task": "pano_inspection_json",
+    "mode": "Room Inspection (JSON)",
+    "image": "examples/val_01_pap12k_validation_workshop_0075_json.jpg",
+    "question": "",
+    "target_text": "{\"room_type\":\"workshop\",\"total_items\":5,\"items\":[{\"name\":\"blue_table_cloth\",\"sector\":\"center\",\"vertical_zone\":\"lower\"},{\"name\":\"green_exit_sign\",\"sector\":\"right\",\"vertical_zone\":\"mid\"},{\"name\":\"red_tool_cabinet\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"trash_can\",\"sector\":\"back\",\"vertical_zone\":\"lower\"},{\"name\":\"tripod\",\"sector\":\"back\",\"vertical_zone\":\"mid\"}]}",
+    "meta": {
+      "room_type": "workshop",
+      "total_items": 5
+    }
+  },
+  {
+    "id": 2,
+    "label": "#02 [JSON] living_room (8 items)",
+    "sample_id": "pap12k_validation_living_room_0079_json",
+    "task": "pano_inspection_json",
+    "mode": "Room Inspection (JSON)",
+    "image": "examples/val_02_pap12k_validation_living_room_0079_json.jpg",
+    "question": "",
+    "target_text": "{\"room_type\":\"living_room\",\"total_items\":8,\"items\":[{\"name\":\"air_conditioner\",\"sector\":\"center\",\"vertical_zone\":\"upper\"},{\"name\":\"coffee_table\",\"sector\":\"left\",\"vertical_zone\":\"lower\"},{\"name\":\"curtains\",\"sector\":\"right\",\"vertical_zone\":\"upper\"},{\"name\":\"hangers\",\"sector\":\"left\",\"vertical_zone\":\"lower\"},{\"name\":\"painting\",\"sector\":\"left\",\"vertical_zone\":\"mid\"},{\"name\":\"pillows\",\"sector\":\"back\",\"vertical_zone\":\"lower\"},{\"name\":\"remote_control\",\"sector\":\"left\",\"vertical_zone\":\"mid\"},{\"name\":\"sofa\",\"sector\":\"back\",\"vertical_zone\":\"lower\"}]}",
+    "meta": {
+      "room_type": "living_room",
+      "total_items": 8
+    }
+  },
+  {
+    "id": 3,
+    "label": "#03 [JSON] balcony (4 items)",
+    "sample_id": "pap12k_validation_balcony_0030_json",
+    "task": "pano_inspection_json",
+    "mode": "Room Inspection (JSON)",
+    "image": "examples/val_03_pap12k_validation_balcony_0030_json.jpg",
+    "question": "",
+    "target_text": "{\"room_type\":\"balcony\",\"total_items\":4,\"items\":[{\"name\":\"balcony_light\",\"sector\":\"back\",\"vertical_zone\":\"upper\"},{\"name\":\"clothes_drying_rods\",\"sector\":\"back\",\"vertical_zone\":\"upper\"},{\"name\":\"potted_plants\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"washing_machine\",\"sector\":\"center\",\"vertical_zone\":\"lower\"}]}",
+    "meta": {
+      "room_type": "balcony",
+      "total_items": 4
+    }
+  },
+  {
+    "id": 4,
+    "label": "#04 [JSON] bathroom (9 items)",
+    "sample_id": "pap12k_validation_bathroom_0137_json",
+    "task": "pano_inspection_json",
+    "mode": "Room Inspection (JSON)",
+    "image": "examples/val_04_pap12k_validation_bathroom_0137_json.jpg",
+    "question": "",
+    "target_text": "{\"room_type\":\"bathroom\",\"total_items\":9,\"items\":[{\"name\":\"faucet\",\"sector\":\"center\",\"vertical_zone\":\"mid\"},{\"name\":\"mirror_cabinet\",\"sector\":\"center\",\"vertical_zone\":\"mid\"},{\"name\":\"power_outlet\",\"sector\":\"left\",\"vertical_zone\":\"mid\"},{\"name\":\"shower\",\"sector\":\"right\",\"vertical_zone\":\"mid\"},{\"name\":\"sink\",\"sector\":\"left\",\"vertical_zone\":\"mid\"},{\"name\":\"tissue_box\",\"sector\":\"center\",\"vertical_zone\":\"mid\"},{\"name\":\"toilet\",\"sector\":\"center\",\"vertical_zone\":\"lower\"},{\"name\":\"trash_can\",\"sector\":\"center\",\"vertical_zone\":\"lower\"},{\"name\":\"wall_hook\",\"sector\":\"center\",\"vertical_zone\":\"mid\"}]}",
+    "meta": {
+      "room_type": "bathroom",
+      "total_items": 9
+    }
+  },
+  {
+    "id": 5,
+    "label": "#05 [JSON] kitchen (10 items)",
+    "sample_id": "pap12k_validation_kitchen_0011_json",
+    "task": "pano_inspection_json",
+    "mode": "Room Inspection (JSON)",
+    "image": "examples/val_05_pap12k_validation_kitchen_0011_json.jpg",
+    "question": "",
+    "target_text": "{\"room_type\":\"kitchen\",\"total_items\":10,\"items\":[{\"name\":\"air_conditioner\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"coffee_table\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"curtains\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"electric_kettle\",\"sector\":\"center\",\"vertical_zone\":\"mid\"},{\"name\":\"microwave\",\"sector\":\"center\",\"vertical_zone\":\"upper\"},{\"name\":\"range_hood\",\"sector\":\"right\",\"vertical_zone\":\"mid\"},{\"name\":\"sofa\",\"sector\":\"back\",\"vertical_zone\":\"mid\"},{\"name\":\"stove_top\",\"sector\":\"right\",\"vertical_zone\":\"mid\"},{\"name\":\"toilet\",\"sector\":\"left\",\"vertical_zone\":\"mid\"},{\"name\":\"washing_machine\",\"sector\":\"center\",\"vertical_zone\":\"lower\"}]}",
+    "meta": {
+      "room_type": "kitchen",
+      "total_items": 10
+    }
+  },
+  {
+    "id": 6,
+    "label": "#06 [QA:affordance_loc] I want to practice my vertical movement skills on a simulate",
+    "sample_id": "pap12k_validation_gym_0012_qa_aff",
+    "task": "pano_qa",
+    "mode": "Panorama QA (Plain Text)",
+    "image": "examples/val_06_pap12k_validation_gym_0012_qa_aff.jpg",
+    "question": "I want to practice my vertical movement skills on a simulated rock surface; where should I go?",
+    "target_text": "Look for the climbing wall, located in the left sector at the mid level of this gym.",
+    "meta": {
+      "qa_type": "affordance_loc",
+      "room_type": "gym",
+      "target_item": "climbing_wall",
+      "target_sector": "left",
+      "target_vertical_zone": "mid",
+      "question": "I want to practice my vertical movement skills on a simulated rock surface; where should I go?"
+    }
+  },
+  {
+    "id": 7,
+    "label": "#07 [QA:sector_inventory] What fixtures, appliances, or furnishings are visible in the",
+    "sample_id": "pap12k_validation_pantry_0055_qa_sp",
+    "task": "pano_qa",
+    "mode": "Panorama QA (Plain Text)",
+    "image": "examples/val_07_pap12k_validation_pantry_0055_qa_sp.jpg",
+    "question": "What fixtures, appliances, or furnishings are visible in the center sector of this 360-degree panorama?",
+    "target_text": "In the center sector of this pantry, you can see vending machine, water bottles, water dispenser.",
+    "meta": {
+      "qa_type": "sector_inventory",
+      "room_type": "pantry",
+      "target_sector": "center",
+      "question": "What fixtures, appliances, or furnishings are visible in the center sector of this 360-degree panorama?"
+    }
+  },
+  {
+    "id": 8,
+    "label": "#08 [QA:room_inventory] What type of room is shown in this 360-degree panorama, and ",
+    "sample_id": "pap12k_validation_bathroom_0054_qa_sp",
+    "task": "pano_qa",
+    "mode": "Panorama QA (Plain Text)",
+    "image": "examples/val_08_pap12k_validation_bathroom_0054_qa_sp.jpg",
+    "question": "What type of room is shown in this 360-degree panorama, and what key fixtures or items are visible?",
+    "target_text": "This is a bathroom with 8 notable items visible: faucet (center), mirror (center), mop (left), shower head (right), soap dispenser (right), toilet (back), water heater (back), yellow cloth (center).",
+    "meta": {
+      "qa_type": "room_inventory",
+      "room_type": "bathroom",
+      "question": "What type of room is shown in this 360-degree panorama, and what key fixtures or items are visible?"
+    }
+  },
+  {
+    "id": 9,
+    "label": "#09 [QA:property_description] What kind of indoor space is shown in this 360-degree panora",
+    "sample_id": "mp3d_454",
+    "task": "pano_qa",
+    "mode": "Panorama QA (Plain Text)",
+    "image": "examples/val_09_mp3d_454.jpg",
+    "question": "What kind of indoor space is shown in this 360-degree panorama, and what are its main architectural details and furnishings?",
+    "target_text": "The photo shows a modern, spacious bathroom with a glass-enclosed shower, a vanity with a sink, a toilet, and a wooden door leading to a hallway and a bedroom.",
+    "meta": {
+      "qa_type": "property_description",
+      "question": "What kind of indoor space is shown in this 360-degree panorama, and what are its main architectural details and furnishings?"
+    }
+  },
+  {
+    "id": 10,
+    "label": "#10 [QA:locate_item] Where is the blue locker located in this 360-degree panorama",
+    "sample_id": "pap12k_validation_classroom_0005_qa_sp",
+    "task": "pano_qa",
+    "mode": "Panorama QA (Plain Text)",
+    "image": "examples/val_10_pap12k_validation_classroom_0005_qa_sp.jpg",
+    "question": "Where is the blue locker located in this 360-degree panorama?",
+    "target_text": "The blue locker is in the center sector at the mid level of this classroom.",
+    "meta": {
+      "qa_type": "locate_item",
+      "room_type": "classroom",
+      "target_item": "blue_locker",
+      "target_sector": "center",
+      "question": "Where is the blue locker located in this 360-degree panorama?"
+    }
+  }
+]

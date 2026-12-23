@@ -30,12 +30,15 @@ def load_dotenv(path: Path) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description="Deploy Floorplan VLM Arena to a private HF ZeroGPU Space")
     p.add_argument("--space-id", type=str, default="spacely-daming/floorplan-vlm-arena")
+    p.add_argument("--space-dir", type=str, default="space")
     p.add_argument("--hardware", type=str, default="zero-a10g")
     p.add_argument("--public", action="store_true", help="Make Space public (default: private)")
+    p.add_argument("--auth-user", type=str, default="", help="Optional Gradio login username (saved as SPACE_AUTH_USER secret)")
+    p.add_argument("--auth-pass", type=str, default="", help="Optional Gradio login password (saved as SPACE_AUTH_PASS secret)")
     args = p.parse_args()
 
     load_dotenv(REPO_ROOT / ".env")
-    load_dotenv(Path("/Users/damingluo/workspace/colab_projs/.env"))
+    load_dotenv(REPO_ROOT.parent / "colab_projs" / ".env")
 
     hf_token = os.environ.get("HF_TOKEN")
     if not hf_token:
@@ -65,6 +68,11 @@ def main() -> None:
     if sa_path_str and Path(sa_path_str).exists():
         secrets["GOOGLE_APPLICATION_CREDENTIALS_JSON"] = Path(sa_path_str).read_text(encoding="utf-8")
 
+    if args.auth_user:
+        secrets["SPACE_AUTH_USER"] = args.auth_user
+    if args.auth_pass:
+        secrets["SPACE_AUTH_PASS"] = args.auth_pass
+
     for key, val in secrets.items():
         api.add_space_secret(repo_id=args.space_id, key=key, value=val)
         print(f"[space] configured secret: {key}", flush=True)
@@ -76,15 +84,19 @@ def main() -> None:
     except Exception as e:
         print(f"[space] hardware request note: {type(e).__name__}: {e}", flush=True)
 
-    space_dir = REPO_ROOT / "space"
+    space_dir = REPO_ROOT / args.space_dir
     api.upload_folder(
         folder_path=str(space_dir),
         repo_id=args.space_id,
         repo_type="space",
         ignore_patterns=["__pycache__/*", "*.pyc", ".DS_Store"],
-        commit_message="deploy Floorplan VLM Arena with 10 val cases and Qwen/GPT/Gemini endpoints",
+        commit_message=f"deploy {args.space_id} with 10 val cases and Qwen/GPT/Gemini endpoints",
     )
     print(f"[space] uploaded {space_dir} -> https://huggingface.co/spaces/{args.space_id}", flush=True)
+
+    if args.public:
+        api.update_repo_settings(repo_id=args.space_id, repo_type="space", private=False)
+        print(f"[space] updated visibility: public (private=False)", flush=True)
 
     rt = api.get_space_runtime(repo_id=args.space_id)
     print(f"[space] runtime stage={rt.stage} hardware={rt.hardware}", flush=True)

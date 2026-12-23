@@ -14,13 +14,15 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
-COLAB_BIN = shutil.which("colab") or "/Users/damingluo/.local/bin/colab"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+COLAB_BIN = shutil.which("colab") or str(Path.home() / ".local" / "bin" / "colab")
 ENV_CANDIDATES = [
-    Path("/Users/damingluo/workspace/vlm-study/.env"),
-    Path("/Users/damingluo/workspace/colab_projs/.env"),
+    REPO_ROOT / ".env",
+    REPO_ROOT.parent / "colab_projs" / ".env",
 ]
 
 
@@ -117,13 +119,57 @@ def cmd_probe_a100(args: argparse.Namespace) -> int:
     out = res.stdout.decode("utf-8", errors="replace").strip()
     err = res.stderr.decode("utf-8", errors="replace").strip()
     if res.returncode == 0:
-        print(f"A100_AVAILABLE:{args.session}")
+        print(f"A100_AVAILABLE:{args.session}", flush=True)
         if not args.keep:
             run_colab(["stop", "-s", args.session], timeout=45)
-            print(f"A100_RELEASED:{args.session}")
+            print(f"A100_RELEASED:{args.session}", flush=True)
         return 0
-    print(f"A100_UNAVAILABLE:{(err or out).splitlines()[-1] if (err or out) else res.returncode}")
+    print(f"A100_UNAVAILABLE:{(err or out).splitlines()[-1] if (err or out) else res.returncode}", flush=True)
     return 1
+
+
+def cmd_wait_high_gpu(args: argparse.Namespace) -> int:
+    """Poll high-end GPUs (A100, A100 --high-mem, G4, H100) every `interval` seconds
+    until one allocates (keeps session) or max_minutes reached.
+    Automatically stops retrying any GPU that returns a permanent entitlement error.
+    """
+    candidates: list[tuple[str, list[str]]] = [
+        ("A100", ["--gpu", "A100"]),
+        ("A100-hm", ["--gpu", "A100", "--high-mem"]),
+        ("G4", ["--gpu", "G4"]),
+        ("H100", ["--gpu", "H100"]),
+    ]
+    disabled: set[str] = set()
+    deadline = time.monotonic() + args.max_minutes * 60.0
+    extra_env = {"COLAB_CLI_ASSIGN_RETRIES": "0"}
+    attempt = 0
+
+    while True:
+        attempt += 1
+        for label, flags in candidates:
+            if label in disabled:
+                continue
+            ts = time.strftime("%H:%M:%S")
+            res = run_colab(["new", "-s", args.session, *flags], extra_env=extra_env, timeout=75)
+            out = res.stdout.decode("utf-8", errors="replace").strip()
+            err = res.stderr.decode("utf-8", errors="replace").strip()
+            msg = (err or out).splitlines()[-1] if (err or out) else str(res.returncode)
+            if res.returncode == 0:
+                print(f"[{ts}] ALLOCATED:{label}:{args.session} (attempt {attempt})", flush=True)
+                return 0
+            print(f"[{ts}] {label} unavailable (attempt {attempt}): {msg}", flush=True)
+            low = (out + "\n" + err).lower()
+            if any(k in low for k in ("ineligible", "not entitled", "entitlement", "not allowed", "forbidden", "403", "unrecognized")):
+                print(f"[{ts}] disabling {label} (entitlement/unsupported)", flush=True)
+                disabled.add(label)
+        if len(disabled) == len(candidates):
+            print("all candidate GPUs disabled due to entitlement", flush=True)
+            return 1
+        if time.monotonic() >= deadline:
+            print(f"wait-high-gpu timed out after {attempt} cycles", flush=True)
+            return 1
+        print(f"[{time.strftime('%H:%M:%S')}] cycle {attempt} done; sleeping {args.interval}s...", flush=True)
+        time.sleep(args.interval)
 
 
 def cmd_stop(args: argparse.Namespace) -> int:
@@ -260,6 +306,140 @@ def cmd_hf_get(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_setup_pano_v2(args: argparse.Namespace) -> int:
+    """Push .vlm_env, all pano-v2 scripts, and install bitsandbytes in one clean command."""
+    repo_root = Path(__file__).resolve().parent.parent
+    rc = cmd_push_env(argparse.Namespace(session=args.session))
+    if rc != 0:
+        return rc
+    files = [
+        "src/metrics.py",
+        "src/pano_prompts.py",
+        "src/pano_metrics.py",
+        "src/pano_v2_prompts.py",
+        "src/pano_v2_metrics.py",
+        "src/pano_v2_eval.py",
+        "src/train_vlm.py",
+        "src/merge_and_benchmark.py",
+    ]
+    for rel in files:
+        rc = cmd_put(
+            argparse.Namespace(
+                session=args.session,
+                local=str(repo_root / rel),
+                remote=f"/content/vlm_study/{rel}",
+            )
+        )
+        if rc != 0:
+            return rc
+    return cmd_ssh(
+        argparse.Namespace(
+            session=args.session,
+            command="pip install -q bitsandbytes && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader && free -h | head -n 2",
+            timeout=180,
+        )
+    )
+
+
+def cmd_launch_bg(args: argparse.Namespace) -> int:
+    """Write a remote script and launch it detached under nohup so SSH returns immediately."""
+    script_path = f"/content/run_{args.name}.sh"
+    log_path = f"/content/{args.name}.log"
+    body = f"#!/usr/bin/env bash\nset -euo pipefail\nsource /content/.vlm_env\nexec {args.command}\n"
+    write_res = run_colab(
+        [
+            "ssh",
+            "-s",
+            args.session,
+            "--",
+            "bash",
+            "-c",
+            f"cat > '{script_path}' && chmod +x '{script_path}' && wc -c '{script_path}'",
+        ],
+        stdin_bytes=body.encode("utf-8"),
+        timeout=60,
+    )
+    sys.stdout.write(write_res.stdout.decode("utf-8", errors="replace"))
+    if write_res.stderr:
+        sys.stderr.write(write_res.stderr.decode("utf-8", errors="replace"))
+    if write_res.returncode != 0:
+        return write_res.returncode
+
+    launch_cmd = (
+        f"nohup '{script_path}' </dev/null >'{log_path}' 2>&1 & "
+        f"PID=$!; echo BG_PID=$PID; sleep 2; "
+        f"ps -p $PID -o pid,etime,cmd || (echo '[process exited early]'; tail -n 30 '{log_path}' 2>/dev/null || true)"
+    )
+    res = run_colab(
+        ["ssh", "-s", args.session, "--", "bash", "-c", launch_cmd],
+        timeout=60,
+    )
+    sys.stdout.write(res.stdout.decode("utf-8", errors="replace"))
+    if res.stderr:
+        sys.stderr.write(res.stderr.decode("utf-8", errors="replace"))
+    return res.returncode
+
+
+def cmd_tail_log(args: argparse.Namespace) -> int:
+    """Check process health and tail a remote log cleanly (handles tqdm carriage returns)."""
+    cmd = (
+        f"ps -ef | grep -E '{args.grep}' | grep -v grep || echo '[no matching process]'; "
+        f"echo '--- LOG {args.log} ---'; "
+        f"tail -n {args.lines} '{args.log}' 2>/dev/null | tr '\\r' '\\n' | tail -n {args.lines}"
+    )
+    return cmd_ssh(argparse.Namespace(session=args.session, command=cmd, timeout=60))
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Keep a Colab session warm by polling a background job every `interval` seconds until it exits."""
+    consecutive_ssh_errors = 0
+    while True:
+        ts = time.strftime("%H:%M:%S")
+        cmd = (
+            f"if ps -ef | grep -E '{args.grep}' | grep -v grep >/dev/null; then "
+            f"echo STATUS=RUNNING; "
+            f"else echo STATUS=EXITED; fi; "
+            f"tail -n {args.lines} '{args.log}' 2>/dev/null | tr '\\r' '\\n' | tail -n {args.lines}"
+        )
+        try:
+            res = run_colab(["ssh", "-s", args.session, "--", "bash", "-c", cmd], timeout=60)
+        except subprocess.TimeoutExpired:
+            consecutive_ssh_errors += 1
+            print(f"[{ts}] ssh timeout ({consecutive_ssh_errors}/3)", flush=True)
+            if consecutive_ssh_errors >= 3:
+                return 2
+            time.sleep(30)
+            continue
+
+        out = res.stdout.decode("utf-8", errors="replace")
+        err = res.stderr.decode("utf-8", errors="replace")
+        if res.returncode != 0:
+            consecutive_ssh_errors += 1
+            print(f"[{ts}] ssh rc={res.returncode} ({consecutive_ssh_errors}/3): {(err or out).strip()}", flush=True)
+            if "not found" in (err + out).lower() or consecutive_ssh_errors >= 3:
+                return 2
+            time.sleep(30)
+            continue
+
+        consecutive_ssh_errors = 0
+        lines = [ln for ln in out.splitlines() if ln.strip()]
+        status = "UNKNOWN"
+        if lines and lines[0].startswith("STATUS="):
+            status = lines[0].split("=", 1)[1].strip()
+            log_lines = lines[1:]
+        else:
+            log_lines = lines
+
+        summary_line = log_lines[-1] if log_lines else "(empty log)"
+        print(f"[{ts}] {status} | {summary_line}", flush=True)
+        if status == "EXITED":
+            print(f"=== FINAL LOG ({args.log}) ===", flush=True)
+            for ln in log_lines[-args.lines :]:
+                print(ln, flush=True)
+            return 0
+        time.sleep(args.interval)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Colab + HF ops helper for vlm-study")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -280,6 +460,12 @@ def main() -> None:
     p_probe.add_argument("session", default="vlm-a100", nargs="?")
     p_probe.add_argument("--keep", action="store_true")
     p_probe.set_defaults(func=cmd_probe_a100)
+
+    p_wait = sub.add_parser("wait-high-gpu")
+    p_wait.add_argument("session", default="pano32b", nargs="?")
+    p_wait.add_argument("--interval", type=int, default=180)
+    p_wait.add_argument("--max-minutes", type=int, default=300)
+    p_wait.set_defaults(func=cmd_wait_high_gpu)
 
     p_stop = sub.add_parser("stop")
     p_stop.add_argument("session")
@@ -320,6 +506,31 @@ def main() -> None:
     p_hfg.add_argument("remote_path")
     p_hfg.add_argument("local_path")
     p_hfg.set_defaults(func=cmd_hf_get)
+
+    p_sp2 = sub.add_parser("setup-pano-v2")
+    p_sp2.add_argument("session")
+    p_sp2.set_defaults(func=cmd_setup_pano_v2)
+
+    p_bg = sub.add_parser("launch-bg")
+    p_bg.add_argument("session")
+    p_bg.add_argument("name")
+    p_bg.add_argument("command")
+    p_bg.set_defaults(func=cmd_launch_bg)
+
+    p_tl = sub.add_parser("tail-log")
+    p_tl.add_argument("session")
+    p_tl.add_argument("log")
+    p_tl.add_argument("--grep", default="python3")
+    p_tl.add_argument("--lines", type=int, default=25)
+    p_tl.set_defaults(func=cmd_tail_log)
+
+    p_w = sub.add_parser("watch")
+    p_w.add_argument("session")
+    p_w.add_argument("log")
+    p_w.add_argument("--grep", default="python3")
+    p_w.add_argument("--interval", type=int, default=240)
+    p_w.add_argument("--lines", type=int, default=35)
+    p_w.set_defaults(func=cmd_watch)
 
     args = p.parse_args()
     sys.exit(args.func(args))

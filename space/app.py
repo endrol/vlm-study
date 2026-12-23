@@ -397,4 +397,10 @@ with gr.Blocks(title="Floorplan VLM Arena", theme=gr.themes.Soft()) as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    _auth_pass = os.environ.get("SPACE_AUTH_PASS", "").strip()
+    _auth_user = os.environ.get("SPACE_AUTH_USER", "spacely").strip() or "spacely"
+    _launch_kwargs: dict[str, Any] = {"ssr_mode": False}
+    if _auth_pass:
+        _launch_kwargs["auth"] = (_auth_user, _auth_pass)
+        _launch_kwargs["auth_message"] = "Spacely internal demo — sign in with team credentials."
+    demo.launch(**_launch_kwargs)

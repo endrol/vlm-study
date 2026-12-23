@@ -1,0 +1,7 @@
+transformers>=4.57.0
+accelerate>=1.0.0
+huggingface_hub>=0.30.0
+pillow>=10.0.0
+torchvision
+openai>=1.70.0
+google-genai>=1.10.0
